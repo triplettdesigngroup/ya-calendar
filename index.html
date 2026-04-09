@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#ffffff">
+<title>young adults — storehouse dallas</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,700;0,900;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #ffffff;
+    color: #111111;
+    font-family: 'Roboto', sans-serif;
+    min-height: 100vh;
+  }
+  /* ── HEADER ────────────────────────── */
+  .header {
+    background: #ffffff;
+    border-bottom: 1px solid rgba(0,0,0,0.14);
+    padding: 28px 20px 22px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .org {
+    font-weight: 400;
+    font-size: 0.58rem;
+    letter-spacing: 0.28em;
+    text-transform: lowercase;
+    color: rgba(0,0,0,0.40);
+    margin-bottom: 6px;
+  }
+  .title-sub {
+    font-weight: 100;
+    font-style: italic;
+    font-size: clamp(0.85rem, 3vw, 1.1rem);
+    letter-spacing: 0.1em;
+    color: rgba(0,0,0,0.40);
+    margin-bottom: 2px;
+  }
+  .title-main {
+    font-weight: 900;
+    font-size: clamp(2.2rem, 9vw, 3.4rem);
+    letter-spacing: -0.025em;
+    line-height: 1;
+    color: #111111;
+    text-transform: lowercase;
+  }
+  .header-sub {
+    margin-top: 10px;
+    font-weight: 300;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: lowercase;
+    color: rgba(0,0,0,0.30);
+  }
+  /* ── LEGEND ────────────────────────── */
+  .legend {
+    background: #ffffff;
+    border-bottom: 1px solid rgba(0,0,0,0.14);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    padding: 13px 20px;
+  }
+  .li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 300;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    text-transform: lowercase;
+    color: rgba(0,0,0,0.50);
+  }
+  .pip {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  /* ── TABS ──────────────────────────── */
+  .tabs {
+    background: #ffffff;
+    border-bottom: 1px solid rgba(0,0,0,0.14);
+    display: flex;
+    position: sticky;
+    top: 108px;
+    z-index: 19;
+  }
+  .tab {
+    flex: 1;
+    padding: 14px 0;
+    text-align: center;
+    font-weight: 500;
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: lowercase;
+    color: rgba(0,0,0,0.28);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color 0.18s, border-color 0.18s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    background: #ffffff;
+  }
+  .tab.active {
+    color: #111111;
+    border-bottom-color: #111111;
+  }
+  /* ── PANELS ────────────────────────── */
+  .panel {
+    display: none;
+    background: #ffffff;
+  }
+  .panel.active {
+    display: block;
+  }
+  /* ── CALENDAR GRID ─────────────────── */
+  .cal-wrap {
+    background: #ffffff;
+    padding: 24px 16px 20px;
+  }
+  .grid {
+    background: #ffffff;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .dh {
+    background: #ffffff;
+    text-align: center;
+    font-weight: 500;
+    font-size: 0.52rem;
+    letter-spacing: 0.1em;
+    text-transform: lowercase;
+    color: rgba(0,0,0,0.25);
+    padding: 0 0 9px;
+  }
+  .dh.mon { color: #111111; font-weight: 700; }
+  .dc {
+    background: #ffffff;
+    border: 1px solid rgba(0,0,0,0.16);
+    border-radius: 5px;
+    aspect-ratio: 1;
+    padding: 6px 5px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .dc.blank {
+    background: transparent;
+    border-color: transparent;
+  }
+  .dn {
+    font-weight: 300;
+    font-size: clamp(0.72rem, 2.8vw, 0.88rem);
+    color: rgba(0,0,0,0.28);
+    line-height: 1;
+  }
+  .dc.is-mon .dn {
+    font-weight: 700;
+    color: #111111;
+  }
+  /* event cell colors */
+  .dc.t-ev { background: rgba(196,154,0,0.07);  border-color: rgba(196,154,0,0.30);  border-left: 3px solid #c49a00; }
+  .dc.t-gr { background: rgba(11,158,138,0.07); border-color: rgba(11,158,138,0.28); border-left: 3px solid #0b9e8a; }
+  .dc.t-tc { background: rgba(91,91,214,0.07);  border-color: rgba(91,91,214,0.25);  border-left: 3px solid #5b5bd6; }
+  .dc.t-no { background: rgba(212,96,26,0.07);  border-color: rgba(212,96,26,0.28);  border-left: 3px solid #d4601a; }
+  .elbl {
+    font-weight: 500;
+    font-size: clamp(0.44rem, 1.5vw, 0.56rem);
+    line-height: 1.25;
+    margin-top: 3px;
+    text-transform: lowercase;
+  }
+  .t-ev .elbl { color: #c49a00; }
+  .t-gr .elbl { color: #0b9e8a; }
+  .t-tc .elbl { color: #5b5bd6; }
+  .t-no .elbl { color: #d4601a; }
+  /* ── EVENT CARDS ───────────────────── */
+  .cards-wrap {
+    background: #ffffff;
+    padding: 4px 16px 40px;
+  }
+  .cards-hd {
+    font-weight: 500;
+    font-size: 0.52rem;
+    letter-spacing: 0.26em;
+    text-transform: lowercase;
+    color: rgba(0,0,0,0.25);
+    margin-bottom: 12px;
+  }
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .card {
+    background: #ffffff;
+    border: 1px solid rgba(0,0,0,0.16);
+    border-radius: 8px;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 3px 1fr;
+    transition: transform 0.15s;
+  }
+  .card:active { transform: scale(0.984); }
+  .card-bar { width: 3px; }
+  .t-ev .card-bar { background: #c49a00; }
+  .t-gr .card-bar { background: #0b9e8a; }
+  .t-tc .card-bar { background: #5b5bd6; }
+  .t-no .card-bar { background: #d4601a; }
+  .card-body {
+    background: #ffffff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-title {
+    font-weight: 500;
+    font-size: 0.86rem;
+    text-transform: lowercase;
+    color: #111111;
+  }
+  .card-date {
+    font-weight: 300;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: lowercase;
+    color: rgba(0,0,0,0.45);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  /* ── FOOTER ────────────────────────── */
+  footer {
+    background: #ffffff;
+    border-top: 1px solid rgba(0,0,0,0.14);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .f-tag {
+    font-weight: 300;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: lowercase;
+    color: rgba(0,0,0,0.45);
+  }
+  .f-addr {
+    font-weight: 300;
+    font-size: 0.56rem;
+    letter-spacing: 0.12em;
+    text-transform: lowercase;
+    color: rgba(0,0,0,0.25);
+  }
+  /* ── DESKTOP ───────────────────────── */
+  @media (min-width: 700px) {
+    .header    { padding: 36px 48px 28px; }
+    .legend    { padding: 14px 48px; }
+    .tabs      { top: 118px; }
+    .cal-wrap  { padding: 32px 48px 20px; }
+    .cards-wrap{ padding: 4px 48px 48px; }
+    .grid      { gap: 6px; }
+    .dc        { min-height: 68px; }
+    footer {
+      padding: 24px 48px;
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      align-items: center;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="org">storehouse dallas</div>
+  <div class="title-sub">every monday</div>
+  <div class="title-main">young adults</div>
+  <div class="header-sub">april &amp; may 2026 &nbsp;&middot;&nbsp; mondays 7pm</div>
+</div>
+<div class="legend">
+  <div class="li"><span class="pip" style="background:#c49a00"></span>event night</div>
+  <div class="li"><span class="pip" style="background:#0b9e8a"></span>small groups</div>
+  <div class="li"><span class="pip" style="background:#5b5bd6"></span>teaching night</div>
+  <div class="li"><span class="pip" style="background:#d4601a"></span>night out</div>
+</div>
+<div class="tabs">
+  <div class="tab active" data-panel="april">april</div>
+  <div class="tab" data-panel="may">may</div>
+</div>
+<div class="panel active" id="panel-april">
+  <div class="cal-wrap">
+    <div class="grid" id="april-grid"></div>
+  </div>
+  <div class="cards-wrap">
+    <div class="cards-hd">this month</div>
+    <div class="cards" id="april-cards"></div>
+  </div>
+</div>
+<div class="panel" id="panel-may">
+  <div class="cal-wrap">
+    <div class="grid" id="may-grid"></div>
+  </div>
+  <div class="cards-wrap">
+    <div class="cards-hd">this month</div>
+    <div class="cards" id="may-cards"></div>
+  </div>
+</div>
+<footer>
+  <span class="f-tag">access heaven. transform earth.</span>
+  <span class="f-addr">storehousedallas.com &nbsp;&middot;&nbsp; 4319 alpha rd, dallas tx</span>
+</footer>
+<script>
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab, .panel').forEach(el => el.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+  });
+});
+const DAYS  = ['sun','mon','tue','wed','thu','fri','sat'];
+const MONS  = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+const DLONG = ['sun','mon','tue','wed','thu','fri','sat'];
+const EV = {
+  '2026-4-6':  { t:'ev', short:'event night',    full:'event night' },
+  '2026-4-13': { t:'gr', short:'small groups',   full:'small groups @ the wynakos' },
+  '2026-4-17': { t:'no', short:'night out',      full:'night out' },
+  '2026-4-20': { t:'tc', short:'teaching night', full:'teaching night' },
+  '2026-4-27': { t:'tc', short:'teaching night', full:'teaching night' },
+  '2026-5-4':  { t:'ev', short:'event night',    full:'event night' },
+  '2026-5-11': { t:'gr', short:'small groups',   full:'small groups @ the wynakos' },
+  '2026-5-15': { t:'no', short:'night out',      full:'night out' },
+  '2026-5-18': { t:'tc', short:'teaching night', full:'teaching night' },
+  '2026-5-25': { t:'tc', short:'teaching night', full:'teaching night' },
+};
+function build(year, month, gid, cid) {
+  const grid  = document.getElementById(gid);
+  const cards = document.getElementById(cid);
+  DAYS.forEach((d,i) => {
+    const el = document.createElement('div');
+    el.className = 'dh' + (i===1 ? ' mon' : '');
+    el.textContent = d;
+    grid.appendChild(el);
+  });
+  const start = new Date(year, month-1, 1).getDay();
+  const total = new Date(year, month, 0).getDate();
+  for (let i=0; i<start; i++) {
+    const b = document.createElement('div');
+    b.className = 'dc blank';
+    grid.appendChild(b);
+  }
+  for (let d=1; d<=total; d++) {
+    const dow = new Date(year, month-1, d).getDay();
+    const key = `${year}-${month}-${d}`;
+    const ev  = EV[key];
+    const cell = document.createElement('div');
+    let cls = 'dc';
+    if (dow === 1) cls += ' is-mon';
+    if (ev) cls += ` t-${ev.t}`;
+    cell.className = cls;
+    const num = document.createElement('div');
+    num.className = 'dn';
+    num.textContent = d;
+    cell.appendChild(num);
+    if (ev) {
+      const lbl = document.createElement('div');
+      lbl.className = 'elbl';
+      lbl.textContent = ev.short;
+      cell.appendChild(lbl);
+      const card = document.createElement('div');
+      card.className = `card t-${ev.t}`;
+      card.innerHTML = `
+        <div class="card-bar"></div>
+        <div class="card-body">
+          <span class="card-title">${ev.full}</span>
+          <span class="card-date">${DLONG[dow]} ${MONS[month-1]} ${d}</span>
+        </div>`;
+      cards.appendChild(card);
+    }
+    grid.appendChild(cell);
+  }
+  const trail = (start + total) % 7;
+  if (trail) for (let i=0; i<7-trail; i++) {
+    const b = document.createElement('div');
+    b.className = 'dc blank';
+    grid.appendChild(b);
+  }
+}
+build(2026, 4, 'april-grid', 'april-cards');
+build(2026, 5, 'may-grid',   'may-cards');
+</script>
+</body>
+</html>
